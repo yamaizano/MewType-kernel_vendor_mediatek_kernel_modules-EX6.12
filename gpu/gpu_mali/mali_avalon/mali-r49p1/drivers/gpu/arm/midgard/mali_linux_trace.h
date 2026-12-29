@@ -26,6 +26,7 @@
 #define _TRACE_MALI_H
 
 #include <linux/tracepoint.h>
+#include <linux/trace_seq.h>
 
 #if defined(CONFIG_MALI_GATOR_SUPPORT)
 #define MALI_JOB_SLOTS_EVENT_CHANGED
@@ -605,23 +606,26 @@ TRACE_EVENT(mali_alloc_req_stats,
 
 #ifndef __TRACE_MALI_GET_VSRTING__
 #define __TRACE_MALI_GET_VSRTING__
-static inline const char *__format_trace_str(char type, int pid, const char *name, int value, char *buf)
+static inline const char *__format_trace_str(struct trace_seq *p, char type,
+					     int pid, const char *name,
+					     int value)
 {
-	int ret;
-	switch (type)
-	{
+	const char *ret = trace_seq_buffer_ptr(p);
+
+	switch (type) {
 	case 'B':
-		ret = snprintf(buf, 256, "B|%d|%s", pid, name);
+		trace_seq_printf(p, "B|%d|%s", pid, name);
 		break;
 	case 'E':
-		ret = snprintf(buf, 256, "E|%d", pid);
+		trace_seq_printf(p, "E|%d", pid);
 		break;
-
 	default:
-		ret = snprintf(buf, 256, "%c|%d|%s|%d", type, pid, name, value);
+		trace_seq_printf(p, "%c|%d|%s|%d", type, pid, name, value);
 		break;
 	}
-	return (ret > 0) ? buf : "";
+	trace_seq_putc(p, 0);
+
+	return ret;
 }
 #endif /* __TRACE_MALI_GET_VSRTING__ */
 
@@ -633,7 +637,6 @@ TRACE_EVENT(tracing_mark_write,
 		__field(int, pid)
 		__string(name, name)
 		__field(int, value)
-		__string(buf, name)
 	),
 	TP_fast_assign(
 		__entry->type = type;
@@ -645,7 +648,8 @@ TRACE_EVENT(tracing_mark_write,
 #endif
 		__entry->value = value;
 	),
-	TP_printk("%s", __format_trace_str(__entry->type, __entry->pid, __get_str(name), __entry->value, __get_str(buf)))
+	TP_printk("%s", __format_trace_str(p, __entry->type, __entry->pid,
+					   __get_str(name), __entry->value))
 );
 
 #define MALI_TRACE_BEGIN(name) trace_tracing_mark_write('B', current->tgid, name, 0)
