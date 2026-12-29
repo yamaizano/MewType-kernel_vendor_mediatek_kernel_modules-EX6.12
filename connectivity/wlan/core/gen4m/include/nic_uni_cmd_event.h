@@ -4426,7 +4426,7 @@ struct UNI_CMD_PHY_CTRL_LIST_DUMP {
 	uint8_t aucReserved[3];
 
 	/* tlv */
-	uint8_t aucTlvBuffer[0];
+	uint8_t aucTlvBuffer[];
 	/**< the TLVs included in this field:
 	 *
 	 *   TAG                             | ID  | structure

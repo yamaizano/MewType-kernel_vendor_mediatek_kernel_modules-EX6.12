@@ -1159,7 +1159,7 @@ bssBuildBeaconProbeRespFrameCommonIEs(struct MSDU_INFO *prMsduInfo,
 			prBssInfo->aucCountryStr[1];
 		COUNTRY_IE(pucBuffer)->aucCountryStr[2] =
 			prBssInfo->aucCountryStr[2];
-		kalMemCopy(COUNTRY_IE(pucBuffer)->arCountryStr,
+		kalMemCopy(COUNTRY_IE(pucBuffer)->aucSubbandTriplet,
 			prBssInfo->aucSubbandTriplet,
 			prBssInfo->ucCountryIELen - 3);
 

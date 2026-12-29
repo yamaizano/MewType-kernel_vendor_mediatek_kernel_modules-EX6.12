@@ -456,7 +456,11 @@ enum ENUM_PARAM_NETWORK_TYPE {
 
 struct PARAM_NETWORK_TYPE_LIST {
 	uint32_t NumberOfItems;	/*!< At least 1 */
-	enum ENUM_PARAM_NETWORK_TYPE eNetworkType[1];
+	union {
+		enum ENUM_PARAM_NETWORK_TYPE eNetworkType[1];
+		DECLARE_FLEX_ARRAY(enum ENUM_PARAM_NETWORK_TYPE,
+				   eNetworkTypes);
+	};
 };
 
 enum ENUM_PARAM_PRIVACY_FILTER {

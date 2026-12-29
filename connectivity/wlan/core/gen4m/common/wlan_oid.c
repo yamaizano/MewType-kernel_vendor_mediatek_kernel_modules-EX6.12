@@ -214,7 +214,7 @@ wlanoidQueryNetworkTypesSupported(struct ADAPTER
 	prSupported = (struct PARAM_NETWORK_TYPE_LIST *)
 		      pvQueryBuffer;
 	prSupported->NumberOfItems = u4NumItem;
-	kalMemCopy(prSupported->eNetworkType, eSupportedNetworks,
+	kalMemCopy(prSupported->eNetworkTypes, eSupportedNetworks,
 		   u4NumItem * sizeof(enum ENUM_PARAM_NETWORK_TYPE));
 
 	DBGLOG(REQ, TRACE, "NDIS supported network type list: %u\n",

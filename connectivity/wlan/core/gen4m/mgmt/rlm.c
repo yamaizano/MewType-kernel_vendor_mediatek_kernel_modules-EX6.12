@@ -2819,7 +2819,7 @@ void rlmGenerateCountryIE(struct ADAPTER *prAdapter,
 	COUNTRY_IE(pucBuf)->aucCountryStr[0] = prBssInfo->aucCountryStr[0];
 	COUNTRY_IE(pucBuf)->aucCountryStr[1] = prBssInfo->aucCountryStr[1];
 	COUNTRY_IE(pucBuf)->aucCountryStr[2] = prBssInfo->aucCountryStr[2];
-	kalMemCopy(COUNTRY_IE(pucBuf)->arCountryStr,
+	kalMemCopy(COUNTRY_IE(pucBuf)->aucSubbandTriplet,
 		prBssInfo->aucSubbandTriplet,
 		prBssInfo->ucCountryIELen - 3);
 

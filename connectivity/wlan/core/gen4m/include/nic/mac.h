@@ -3147,7 +3147,10 @@ struct IE_COUNTRY {
 	uint8_t ucId;
 	uint8_t ucLength;
 	uint8_t aucCountryStr[3];
-	struct COUNTRY_INFO_SUBBAND_TRIPLET arCountryStr[1];
+	union {
+		struct COUNTRY_INFO_SUBBAND_TRIPLET arCountryStr[1];
+		DECLARE_FLEX_ARRAY(uint8_t, aucSubbandTriplet);
+	};
 } __KAL_ATTRIB_PACKED__;
 #endif /* CFG_SUPPORT_802_11D */
 
