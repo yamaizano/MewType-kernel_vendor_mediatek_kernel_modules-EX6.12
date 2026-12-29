@@ -6,6 +6,7 @@
 #ifndef _GPS_MCUSYS_NV_DATA_LAYOUT_H
 #define _GPS_MCUSYS_NV_DATA_LAYOUT_H
 
+#include <linux/stddef.h>
 #include "gps_mcusys_data.h" /* import gps_mcusys_nv_data_id */
 
 #define GPS_MCUSYS_NV_DATA_EPO_MAX_SIZE           (50 * 1024)
@@ -51,7 +52,10 @@ struct gps_mcusys_nv_data_sub_header {
 struct gps_mcusys_nv_data_header {
 	struct gps_mcusys_nv_data_sub_header hdr_host;   /* write by host */
 	struct gps_mcusys_nv_data_sub_header hdr_target; /* write by target */
-	gpsmdl_u32 data_start[1];
+	union {
+		gpsmdl_u32 data_start[1];
+		DECLARE_FLEX_ARRAY(gpsmdl_u8, data_buf);
+	};
 };
 
 union gps_mcusys_nv_data_epo {

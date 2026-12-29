@@ -136,7 +136,7 @@ int gps_mcusys_nv_common_shared_mem_invalidate2(enum gps_mcusys_nv_data_id nv_id
 
 	p_local = gps_mcusys_nv_common_get_local_sub_hdr(p_hdr, NV_IS_ON_MCU);
 	p_remote = gps_mcusys_nv_common_get_remote_sub_hdr(p_hdr, NV_IS_ON_MCU);
-	p_dst = (gpsmdl_u8 *)&p_hdr->data_start[0];
+	p_dst = p_hdr->data_buf;
 	block_size = p_local->block_size;
 	old_local_size = p_local->data_size;
 
@@ -241,7 +241,7 @@ int gps_mcusys_nv_common_shared_mem_write2(enum gps_mcusys_nv_data_id nv_id,
 		return 0;
 	}
 
-	p_dst = (gpsmdl_u8 *)&p_hdr->data_start[0];
+	p_dst = p_hdr->data_buf;
 	take_okay = gps_mcusys_nv_common_shared_mem_take(nv_id, NV_IS_ON_MCU);
 	if (!take_okay) {
 		GPS_OFL_TRC("nv_id=%d, block_size=%d, dat_len=%d, take failed",
@@ -364,7 +364,7 @@ int gps_mcusys_nv_common_shared_mem_read2(enum gps_mcusys_nv_data_id nv_id,
 		read_len = buf_len;
 
 	if (read_len > 0) {
-		p_src = (gpsmdl_u8 *)&p_hdr->data_start[0];
+		p_src = p_hdr->data_buf;
 		/*ALPS08204728, emi data may modified unexpectedly, check data if use*/
 		if ((p_src < (gpsmdl_u8 *)gps_mcudl_plat_nv_emi_get_start_ptr()) ||
 			(p_src > (gpsmdl_u8 *)gps_mcudl_plat_nv_emi_get_end_ptr())) {
