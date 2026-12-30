@@ -379,6 +379,7 @@ static int ipi_receive(unsigned int id, void *unused,
 				__func__, packet->buffer,
 				(unsigned long long)core_info->buf_pa,
 				core_info->buf_va, core_info->buf_size);
+			AOV_TRACE_END();
 			return -EINVAL;
 		}
 		offset = (phys_addr_t)packet->buffer - core_info->buf_pa;
@@ -388,6 +389,7 @@ static int ipi_receive(unsigned int id, void *unused,
 				"%s: event buffer offset(0x%llx) out of range(0x%zx)\n",
 				__func__, (unsigned long long)offset,
 				core_info->buf_size);
+			AOV_TRACE_END();
 			return -EINVAL;
 		}
 		event = (struct base_event *)(core_info->buf_va + offset);
