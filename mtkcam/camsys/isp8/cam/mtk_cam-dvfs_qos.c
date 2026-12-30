@@ -24,7 +24,7 @@
 #include "mtk_cam-qof.h"
 #include "mtk_cam-plat.h"
 #include "mtk_cam-bwr.h"
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 #include "subsys/swpm_isp_wrapper.h"
 #endif
 
@@ -971,7 +971,7 @@ void mtk_cam_fill_qos(struct req_buffer_helper *helper)
 	struct mtkcam_ipi_frame_param *fp = helper->fp;
 	struct mtk_cam_job *job = helper->job;
 	struct mtk_cam_ctx *ctx = job->src_ctx;
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 	struct ISP_P1 idx;
 #endif
 	u32 senser_vb, sensor_h, sensor_fps;
@@ -989,7 +989,7 @@ void mtk_cam_fill_qos(struct req_buffer_helper *helper)
 	sensor_h = ctx->act_line_info.active_line_num ? : get_sensor_h(job);
 	senser_vb = get_sensor_vb(job);
 	sensor_fps = get_sensor_fps(job);
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 	if (cam_sspm_en && (job->frame_seq_no % 10 == 0)) {
 		memset(&idx, 0, sizeof(idx));
 		idx.raw_num = get_used_raw_num(job);

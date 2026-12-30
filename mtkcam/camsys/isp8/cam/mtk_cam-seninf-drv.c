@@ -43,7 +43,7 @@
 #include "mtk_cam-seninf_control-8.h"
 #include "mtk_cam-seninf-sentest-ioctrl.h"
 #include "mtk_cam-seninf-sentest-ctrl.h"
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 #define CSI_POWER_STATE
 #ifdef CSI_POWER_STATE
 #include "subsys/swpm_isp_wrapper.h"
@@ -74,7 +74,7 @@ struct mtk_cam_seninf_ops *g_seninf_ops;
 struct mtk_seninf_aov_param g_aov_param;
 struct seninf_ctx *aov_ctx[AOV_SENINF_NUM];
 
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 static void gather_csi_ps_info(struct seninf_ctx *ctx);
 #endif
 
@@ -1638,7 +1638,7 @@ static int mtk_cam_seninf_set_fmt(struct v4l2_subdev *sd,
 
 		if (bSinkFormatChanged && !ctx->is_test_model && !ctx->streaming)
 			mtk_cam_seninf_get_vcinfo(ctx);
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 		if (seninf_pmsr_en && fmt->pad == PAD_SINK)
 			gather_csi_ps_info(ctx);
 #endif
@@ -2264,7 +2264,7 @@ static int debug_err_detect_initialize(struct seninf_ctx *ctx)
 
 	return 0;
 }
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 static void gather_csi_ps_info(struct seninf_ctx *ctx)
 {
 	struct v4l2_subdev *sd = ctx->sensor_sd;
@@ -2303,7 +2303,11 @@ static void gather_csi_ps_info(struct seninf_ctx *ctx)
 	memset(&fi, 0, sizeof(fi));
 	fi.pad = ctx->sensor_pad_idx;
 	fi.reserved[0] = V4L2_SUBDEV_FORMAT_ACTIVE;
+#if (KERNEL_VERSION(6, 7, 0) < LINUX_VERSION_CODE)
+	ret = v4l2_subdev_call_state_active(sd, pad, get_frame_interval, &fi);
+#else
 	ret = v4l2_subdev_call(sd, video, g_frame_interval, &fi);
+#endif
 	if (ret) {
 		dev_info(ctx->dev, "no g_frame_interval in %s\n", sd->name);
 		return;
@@ -2385,7 +2389,7 @@ static void gather_csi_ps_info(struct seninf_ctx *ctx)
 #endif
 }
 #endif
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 static void reset_csi_ps_info(struct seninf_ctx *ctx)
 {
 	struct seninf_core *core = ctx->core;
@@ -2535,7 +2539,7 @@ static int seninf_csi_s_stream(struct v4l2_subdev *sd, int enable)
 		g_seninf_ops->_poweroff(ctx);
 		ctx->dbg_last_dump_req = 0;
 		pm_runtime_put_sync(ctx->dev);
-#if KERNEL_VERSION(6, 6, 0) == LINUX_VERSION_CODE
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 		if (seninf_pmsr_en)
 			reset_csi_ps_info(ctx);
 #endif
@@ -3246,7 +3250,7 @@ static int seninf_close(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 static const struct v4l2_subdev_internal_ops seninf_internal_ops = {
 	.open = seninf_open,
 	.close = seninf_close,
-#if (KERNEL_VERSION(6, 7, 0) < LINUX_VERSION_CODE)
+#if LINUX_VERSION_CODE > KERNEL_VERSION(6, 7, 0)
 	.init_state = mtk_cam_seninf_init_cfg,
 #endif
 };
