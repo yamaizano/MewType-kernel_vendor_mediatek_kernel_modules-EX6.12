@@ -1727,8 +1727,14 @@ static int btmtk_uart_load_fw_patch_using_dma(struct btmtk_dev *bdev, u8 *image,
 				log_time = jiffies;
 				current_cpu =  current_thread_info()->cpu;
 				ret = cif_dev->tty->ops->write(cif_dev->tty, fwbuf + section_offset + cur_len, sent_len);
-				if (ret <= 0) {
-					BTMTK_ERR("%s: tty write failed, ret = %d, zero_pkt_cnt = %d", __func__, ret, zero_pkt_cnt);
+				if (ret < 0) {
+					BTMTK_ERR("%s: write failed, ret=%d, zero=%d",
+						  __func__, ret, zero_pkt_cnt);
+					goto exit;
+				}
+				if (ret == 0) {
+					BTMTK_DBG("%s: tty tx buffer full, zero_pkt_cnt = %d",
+						  __func__, zero_pkt_cnt);
 					usleep_range(1000, 1100);
 				}
 				log_time = jiffies_to_msecs(jiffies) - jiffies_to_msecs(log_time);
