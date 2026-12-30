@@ -88,7 +88,11 @@ int mtk_cam_dmabuf_get_iova(struct mtk_cam_ctx *ctx,
 		return -1;
 	}
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+	table = dma_buf_map_attachment_unlocked(attach, DMA_TO_DEVICE);
+#else
 	table = dma_buf_map_attachment(attach, DMA_TO_DEVICE);
+#endif
 	dev_info(cam->dev, "get dbuf dma_buf_map_attachment done\n");
 
 	if (IS_ERR(table)) {
